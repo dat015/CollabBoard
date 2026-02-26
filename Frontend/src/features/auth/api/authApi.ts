@@ -10,5 +10,9 @@ export const authApi = {
   register: async (data: any) => {
     const response = await api.post('/auth/register', data);
     return response;
+  },
+
+  refreshToken: async (refreshToken: string): Promise<LoginResponse> => {
+    return api.post<LoginResponse>('/auth/token', { refreshToken });
   }
 };

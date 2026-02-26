@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 
 namespace CollabBoard.Infrastructure.Persistence
@@ -24,8 +25,6 @@ namespace CollabBoard.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            // CỰC KỲ QUAN TRỌNG: Dòng này để Identity tạo các bảng AspNetUsers, AspNetRoles...
-            // Nếu thiếu dòng này, migration sẽ báo lỗi Key.
             base.OnModelCreating(builder);
 
             // Apply các file cấu hình (Configuration) nằm trong project này
@@ -34,7 +33,12 @@ namespace CollabBoard.Infrastructure.Persistence
             // (Optional) Đổi tên bảng
             builder.Entity<ApplicationUser>().ToTable("Users");
             builder.Entity<IdentityRole>().ToTable("Roles");
+            builder.Entity<RoomParticipant>()
+                .Property(p => p.Settings)
+                .HasColumnType("jsonb");
+            builder.Entity<Room>()
+                .Property(p => p.Settings)
+                .HasColumnType("jsonb");
         }
-
     }
 }

@@ -2,18 +2,24 @@ using CollabBoard.Application.Common.Interfaces;
 using CollabBoard.Domain.Entities;
 using CollabBoard.Infrastructure.Persistence;
 using CollabBoard.Infrastructure.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer; 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Authentication.JwtBearer; 
 using Microsoft.IdentityModel.Tokens;             
+using Npgsql;
 using System.Text;
+using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(
+    builder.Configuration.GetConnectionString("DefaultConnection"));
 
+dataSourceBuilder.EnableDynamicJson(); 
+
+var dataSource = dataSourceBuilder.Build();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
+        dataSource,
         b => b.MigrationsAssembly("CollabBoard.Infrastructure")
     ));
 
@@ -28,6 +34,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddScoped<IRoomService, RoomService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddAuthentication(options =>
 {

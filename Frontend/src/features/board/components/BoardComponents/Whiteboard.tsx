@@ -6,15 +6,15 @@ import Toolbar from "./Toolbar";
 import MultiTransformer from "./MultiTransformer";
 import AnchorOverlay from "./AnchorOverlay";
 import GridBackground from "./GridBackground";
-import { useImageUpload } from "../hooks/useImageUpload";
-import type { CanvasShape, ToolType } from "../types/canvas";
 import { calculateArrowPoints, getCenter, getNearestAnchor } from "@/lib/math";
 import { Minus, Plus } from "lucide-react";
 
 // --- IMPORT STORE ---
-import { useBoardStore } from "../../../stores/useBoardStore";
 import UserCursors from "./UserCursors";
 import { Button } from "@/components/ui/button";
+import { useBoardStore } from "@/stores/useBoardStore";
+import type { CanvasShape, ToolType } from "../../types/canvas";
+import { useImageUpload } from "../../hooks/useImageUpload";
 
 // Helper lấy tọa độ chuẩn khi Zoom/Pan
 const getRelativePointerPosition = (node: any) => {
@@ -26,14 +26,11 @@ const getRelativePointerPosition = (node: any) => {
 
 const Whiteboard = () => {
   // --- STORE INTEGRATION ---
-  // Lấy danh sách shapes từ Store (Single Source of Truth)
   const shapes = useBoardStore((state) => state.shapes);
 
-  // Lấy các actions
   const { initConnection, emitShapeUpdate, emitShapeDelete, emitCursorMove } =
     useBoardStore();
 
-  // --- LOCAL UI STATE (Không cần share cho người khác) ---
   const [tool, setTool] = useState<ToolType>("select");
   const [stageScale, setStageScale] = useState(1);
   const [stagePos, setStagePos] = useState({ x: 0, y: 0 });
@@ -456,7 +453,8 @@ const Whiteboard = () => {
   };
 
   return (
-    <div className="relative w-full h-screen bg-gray-50 overflow-hidden">
+    <div className="relative w-3/4 h-full bg-gray-50 overflow-hidden">
+      {" "}
       <Toolbar
         tool={tool}
         setTool={setTool}
@@ -470,7 +468,6 @@ const Whiteboard = () => {
         accept="image/*"
         className="hidden"
       />
-
       <Stage
         width={window.innerWidth}
         height={window.innerHeight}
@@ -572,28 +569,27 @@ const Whiteboard = () => {
           <MultiTransformer selectedIds={selectedIds} layerRef={layerRef} />
         </Layer>
       </Stage>
-
       {/* UI ZOOM CONTROL */}
-        <div className="absolute bottom-4 left-4 bg-white shadow-md p-2 rounded-lg flex items-center gap-2 z-50 border">
-          <button
-            className="p-1 hover:bg-gray-100 rounded"
-            onClick={() => setStageScale((s) => Math.max(0.1, s / 1.2))}
-          >
-            <Minus size={16} />
-          </button>
-          <span className="text-sm font-medium w-12 text-center">
-            {Math.round(stageScale * 100)}%
-          </span>
-          <button
-            className="p-1 hover:bg-gray-100 rounded"
-            onClick={() => setStageScale((s) => Math.min(5, s * 1.2))}
-          >
-            <Plus size={16} />
-          </button>
-        </div>
-        <div className="absolute bottom-4 left-270 bg-white shadow-md p-2 rounded-lg flex items-center gap-2 z-50 border">
-          <Button onClick={() => setStageScale(1)}>Rời khỏi </Button>
-        </div>
+      <div className="absolute bottom-4 left-4 bg-white shadow-md p-2 rounded-lg flex items-center gap-2 z-50 border">
+        <button
+          className="p-1 hover:bg-gray-100 rounded"
+          onClick={() => setStageScale((s) => Math.max(0.1, s / 1.2))}
+        >
+          <Minus size={16} />
+        </button>
+        <span className="text-sm font-medium w-12 text-center">
+          {Math.round(stageScale * 100)}%
+        </span>
+        <button
+          className="p-1 hover:bg-gray-100 rounded"
+          onClick={() => setStageScale((s) => Math.min(5, s * 1.2))}
+        >
+          <Plus size={16} />
+        </button>
+      </div>
+      <div className="absolute bottom-4 left-270 bg-white shadow-md p-2 rounded-lg flex items-center gap-2 z-50 border">
+        <Button onClick={() => setStageScale(1)}>Rời khỏi </Button>
+      </div>
     </div>
   );
 };

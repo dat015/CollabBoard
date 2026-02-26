@@ -1,6 +1,6 @@
 import { getAnchorPoint, type AnchorSide } from "@/lib/math";
 import { Circle, Group } from "react-konva";
-import type { CanvasShape } from "../types/canvas";
+import type { CanvasShape } from "../../types/canvas";
 
 interface AnchorOverlayProps {
   shape: CanvasShape;

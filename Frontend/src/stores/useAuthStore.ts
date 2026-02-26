@@ -23,6 +23,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   login: (user, token, refreshToken) => {
     localStorage.setItem("token", token);
+    console.log("Storing refresh token:", refreshToken);
     localStorage.setItem("refreshToken", refreshToken);
     set({ user, token, isAuthenticated: true });
   },

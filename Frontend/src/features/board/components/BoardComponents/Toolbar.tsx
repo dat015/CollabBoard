@@ -8,8 +8,8 @@ import {
   ArrowRight,
   Trash2,
 } from "lucide-react";
-import type { ToolType } from "../types/canvas";
 import { Hand } from 'lucide-react';
+import type { ToolType } from "../../types/canvas";
 interface ToolbarProps {
   tool: ToolType;
   setTool: (tool: ToolType) => void;
