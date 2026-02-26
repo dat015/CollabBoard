@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabBoard - Meeting & Whiteboard</title>
+    <style>
+        /* CSS Reset & Biến màu sắc cơ bản */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --bg-dark: #1e1e2e;
+            --bg-panel: #2a2a3c;
+            --text-light: #cdd6f4;
+            --accent: #89b4fa;
+            --danger: #f38ba8;
+            --success: #a6e3a1;
+            --whiteboard-bg: #f8f9fa;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            height: 50px;
+            background-color: var(--bg-panel);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #313244;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* --- Layout Chính (Chia 75/25) --- */
+        .main-workspace {
+            display: flex;
+            flex: 1; /* Chiếm phần không gian còn lại */
+            overflow: hidden;
+        }
+
+        /* 1. Khu vực Bảng trắng (75%) */
+        .whiteboard-section {
+            flex: 3; /* Chiếm 3/4 không gian */
+            position: relative;
+            background-color: var(--whiteboard-bg);
+            /* Tạo pattern lưới cho bảng trắng */
+            background-image: radial-gradient(#d5d6d8 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow: hidden;
+        }
+
+        /* Floating Toolbar trên bảng trắng */
+        .toolbar {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            background: #f1f3f5;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .tool-btn:hover, .tool-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* 2. Khu vực Người tham gia (25%) */
+        .sidebar-section {
+            flex: 1; /* Chiếm 1/4 không gian */
+            background-color: var(--bg-dark);
+            border-left: 1px solid #313244;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid #313244;
+            font-size: 0.9rem;
+            color: #bac2de;
+        }
+
+        .participants-grid {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 1fr; /* Hoặc 1fr 1fr nếu muốn 2 cột */
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .video-card {
+            background-color: var(--bg-panel);
+            height: 160px;
+            border-radius: 10px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid transparent;
+        }
+
+        /* Hiệu ứng người đang nói */
+        .video-card.speaking {
+            border-color: var(--success);
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: #45475a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* --- Thanh Điều khiển Chung (Bottom Bar) --- */
+        .bottom-controls {
+            height: 70px;
+            background-color: var(--bg-panel);
+            border-top: 1px solid #313244;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background-color: #45475a;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .control-btn:hover { background-color: #585b70; }
+        .control-btn.danger { background-color: var(--danger); }
+        .control-btn.danger:hover { background-color: #e67e80; }
+
+        /* Fake nội dung trên bảng trắng */
+        .sticky-note {
+            position: absolute;
+            top: 100px;
+            left: 200px;
+            width: 150px;
+            height: 150px;
+            background: #f9e2af;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.1);
+            padding: 15px;
+            color: #333;
+            transform: rotate(-2deg);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        CollabBoard Workspace - Sprint Planning
+    </header>
+
+    <div class="main-workspace">
+        
+        <div class="whiteboard-section">
+            <div class="toolbar">
+                <button class="tool-btn active">👆</button>
+                <button class="tool-btn">✏️</button>
+                <button class="tool-btn">🔲</button>
+                <button class="tool-btn">📝</button>
+                <button class="tool-btn">🧽</button>
+            </div>
+
+            <div class="sticky-note">
+                <strong>Task:</strong><br>
+                Tối ưu hóa query Database
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-header">
+                Người tham gia (3)
+            </div>
+            <div class="participants-grid">
+                
+                <div class="video-card speaking">
+                    <div class="user-avatar">Đ</div>
+                    <div class="user-info">
+                        <span>🎙️</span> Đạt (You)
+                    </div>
+                </div>
+
+                <div class="video-card">
+                    <div class="user-avatar">H</div>
+                    <div class="user-info">
+                        <span style="color: var(--danger);">🔇</span> Hải
+                    </div>
+                </div>
+
+                <div class="video-card">
+                    <div class="user-avatar">L</div>
+                    <div class="user-info">
+                        <span style="color: var(--danger);">🔇</span> Linh
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-controls">
+        <button class="control-btn" title="Bật/Tắt Mic">🎙️</button>
+        <button class="control-btn" title="Bật/Tắt Camera">📹</button>
+        <button class="control-btn" title="Chia sẻ màn hình">💻</button>
+        <button class="control-btn" title="Chat">💬</button>
+        <button class="control-btn danger" title="Rời cuộc họp">☎️</button>
+    </div>
+
+</body>
+</html>

@@ -69,14 +69,13 @@ export const useBoardStore = create<BoardState>((set, get) => ({
             try {
               console.log("SignalR: Token hết hạn, đang refresh...");
               
-              const response = await axios.post(`${BaseUrl}/api/auth/refresh-token`, {
+              const response = await axios.post(`${BaseUrl}/api/auth/token`, {
                 refreshToken
               });
-
-              const newAccess = response.data.accessToken;
+              const newAccess = response.data.token;
               const newRefresh = response.data.refreshToken;
-
-              localStorage.setItem('accessToken', newAccess);
+              console.log("token mới:", newAccess);
+              localStorage.setItem('token', newAccess);
               localStorage.setItem('refreshToken', newRefresh);
               
               return newAccess;
@@ -88,14 +87,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
             }
           }
 
-          // 3. Nếu còn hạn thì dùng luôn
           return accessToken;
         }
       })
       .withAutomaticReconnect() 
       .configureLogging(signalR.LogLevel.Information)
       .build();
-
     
     connection.on("ReceiveShape", (shape: CanvasShape) => {
         get().upsertShape(shape);

@@ -15,7 +15,7 @@ namespace CollabBoard.Domain.Entities
         public bool IsActived { get; set; }
         [Column(TypeName = "jsonb")]
         public SettingValues Settings { get; set; }
-        public string VideoProviderId { get; set; }
+        public string VideoProviderId { get; set; } = "";
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime? UpdatedAt { get; set; }
 

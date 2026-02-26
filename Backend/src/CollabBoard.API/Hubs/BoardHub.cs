@@ -7,9 +7,9 @@ namespace CollabBoard.API.Hubs
     [Authorize]
     public class BoardHub: Hub<IBoardClient>
     {
-        public async Task JoinBoard(string boardId)
+        public async Task JoinBoard(string roomId)
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, boardId);
+            await Groups.AddToGroupAsync(Context.ConnectionId, roomId);
             var userInfo = new UserCursorDto
             {
                 Id = Context.ConnectionId,
@@ -17,24 +17,24 @@ namespace CollabBoard.API.Hubs
                 Color = GetRandomColor()
             };
 
-            await Clients.OthersInGroup(boardId).UserJoined(userInfo);
+            await Clients.OthersInGroup(roomId).UserJoined(userInfo);
         }
-        public async Task LeaveBoard(string boardId)
+        public async Task LeaveBoard(string roomId)
         {
-            await Groups.RemoveFromGroupAsync(Context.ConnectionId, boardId);
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, roomId);
         }
-        public async Task SendShape(string boardId, object shape)
+        public async Task SendShape(string roomId, object shape)
         {
             // send shape data to all other clients in the same board
-            await Clients.OthersInGroup(boardId).ReceiveShape(shape);
+            await Clients.OthersInGroup(roomId).ReceiveShape(shape);
         }
-        public async Task SendCursor(string boardId, float x, float y)
+        public async Task SendCursor(string roomId, float x, float y)
         {
-            await Clients.OthersInGroup(boardId).ReceiveCursor(Context.UserIdentifier!, x, y);
+            await Clients.OthersInGroup(roomId).ReceiveCursor(Context.UserIdentifier!, x, y);
         }
-        public async Task MoveCursor(string boardId, double x, double y)
+        public async Task MoveCursor(string roomId, double x, double y)
         {
-            await Clients.OthersInGroup(boardId).CursorMoved(Context.ConnectionId, x, y);
+            await Clients.OthersInGroup(roomId).CursorMoved(Context.ConnectionId, x, y);
         }
         private string GetRandomColor()
         {

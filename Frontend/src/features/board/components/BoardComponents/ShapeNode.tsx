@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Rect, Circle, Arrow, Group } from "react-konva";
 import UrlImage from "./UrlImage";
 import EditableText from "./EditableText";
-import type { CanvasShape } from "../types/canvas";
+import type { CanvasShape } from "../../types/canvas";
 
 interface ShapeNodeProps {
   shape: CanvasShape;
